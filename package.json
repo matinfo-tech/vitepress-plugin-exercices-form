@@ -5,6 +5,7 @@
   "description": "VitePress plugin for interactive exercises with answer boxes and client-side PDF generation",
   "author": "matinfo",
   "license": "GPL-3.0-only",
+  "homepage": "https://github.com/matinfo-tech/vitepress-plugin-exercices-form#readme",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/matinfo-tech/vitepress-plugin-exercices-form.git"
@@ -12,7 +13,6 @@
   "bugs": {
     "url": "https://github.com/matinfo-tech/vitepress-plugin-exercices-form/issues"
   },
-  "homepage": "https://github.com/matinfo-tech/vitepress-plugin-exercices-form#readme",
   "keywords": [
     "vitepress",
     "plugin",
