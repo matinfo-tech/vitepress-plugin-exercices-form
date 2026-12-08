@@ -2,9 +2,9 @@
 
 [![npm version](https://img.shields.io/npm/v/@matinfo/vitepress-plugin-exercices-form?style=flat-square&label=npm)](https://www.npmjs.com/package/@matinfo/vitepress-plugin-exercices-form)
 [![downloads](https://img.shields.io/npm/dm/@matinfo/vitepress-plugin-exercices-form?style=flat-square&label=downloads)](https://www.npmjs.com/package/@matinfo/vitepress-plugin-exercices-form)
-[![CI](https://img.shields.io/github/actions/workflow/status/matinfo/vitepress-plugin-exercices-form/ci-plugin.yml?branch=main&style=flat-square&label=CI)](https://github.com/matinfo/vitepress-plugin-exercices-form/actions/workflows/ci-plugin.yml)
-[![publish to npm](https://img.shields.io/github/actions/workflow/status/matinfo/vitepress-plugin-exercices-form/publish-npm.yml?style=flat-square&label=publish)](https://github.com/matinfo/vitepress-plugin-exercices-form/actions/workflows/publish-npm.yml)
-[![license](https://img.shields.io/npm/l/@matinfo/vitepress-plugin-exercices-form?style=flat-square)](https://github.com/matinfo/vitepress-plugin-exercices-form/blob/main/LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/matinfo-tech/vitepress-plugin-exercices-form/ci-plugin.yml?branch=main&style=flat-square&label=CI)](https://github.com/matinfo-tech/vitepress-plugin-exercices-form/actions/workflows/ci-plugin.yml)
+[![publish to npm](https://img.shields.io/github/actions/workflow/status/matinfo-tech/vitepress-plugin-exercices-form/publish-npm.yml?style=flat-square&label=publish)](https://github.com/matinfo-tech/vitepress-plugin-exercices-form/actions/workflows/publish-npm.yml)
+[![license](https://img.shields.io/npm/l/@matinfo/vitepress-plugin-exercices-form?style=flat-square)](https://github.com/matinfo-tech/vitepress-plugin-exercices-form/blob/main/LICENSE)
 
 A VitePress plugin that adds interactive answer boxes to exercise pages, with localStorage persistence and client-side PDF export.
 
