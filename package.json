@@ -63,16 +63,22 @@
     "@types/markdown-it": "^14.2.0",
     "@types/node": "^22.20.5",
     "@vitejs/plugin-vue": "^6.0.10",
+    "@vue/language-core": "^3.4.1",
     "eslint": "^10.12.0",
     "html2pdf.js": "^0.14.0",
     "jsdom": "^30.1.2",
     "markdown-it": "^15.0.2",
     "typescript": "^5.9.3",
     "vite": "^6.4.4",
-    "vite-plugin-dts": "^4.5.4",
+    "vite-plugin-dts": "^5.1.2",
     "vitepress": "^1.6.4",
     "vitest": "^4.1.12",
     "vue": "^3.5.44",
     "vue-tsc": "^3.3.13"
+  },
+  "overrides": {
+    "vitepress": {
+      "vite": "$vite"
+    }
   }
 }
