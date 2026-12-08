@@ -2,9 +2,9 @@
 
 [![npm version](https://img.shields.io/npm/v/@matinfo/vitepress-plugin-exercices-form?style=flat-square&label=npm)](https://www.npmjs.com/package/@matinfo/vitepress-plugin-exercices-form)
 [![downloads](https://img.shields.io/npm/dm/@matinfo/vitepress-plugin-exercices-form?style=flat-square&label=downloads)](https://www.npmjs.com/package/@matinfo/vitepress-plugin-exercices-form)
-[![CI](https://img.shields.io/github/actions/workflow/status/matinfo/vitepress-plugin-exercices-form/ci-plugin.yml?branch=main&style=flat-square&label=CI)](https://github.com/matinfo/vitepress-plugin-exercices-form/actions/workflows/ci-plugin.yml)
-[![publish to npm](https://img.shields.io/github/actions/workflow/status/matinfo/vitepress-plugin-exercices-form/publish-npm.yml?style=flat-square&label=publish)](https://github.com/matinfo/vitepress-plugin-exercices-form/actions/workflows/publish-npm.yml)
-[![license](https://img.shields.io/npm/l/@matinfo/vitepress-plugin-exercices-form?style=flat-square)](https://github.com/matinfo/vitepress-plugin-exercices-form/blob/main/LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/matinfo-tech/vitepress-plugin-exercices-form/ci-plugin.yml?branch=main&style=flat-square&label=CI)](https://github.com/matinfo-tech/vitepress-plugin-exercices-form/actions/workflows/ci-plugin.yml)
+[![publish to npm](https://img.shields.io/github/actions/workflow/status/matinfo-tech/vitepress-plugin-exercices-form/publish-npm.yml?style=flat-square&label=publish)](https://github.com/matinfo-tech/vitepress-plugin-exercices-form/actions/workflows/publish-npm.yml)
+[![license](https://img.shields.io/npm/l/@matinfo/vitepress-plugin-exercices-form?style=flat-square)](https://github.com/matinfo-tech/vitepress-plugin-exercices-form/blob/main/LICENSE)
 
 A VitePress plugin that adds interactive answer boxes to exercise pages, with localStorage persistence and client-side PDF export.
 
@@ -145,7 +145,7 @@ name 3
 In this variant, the first column values (`name 1`, `name 2`, `name 3`) are read-only, while other columns stay editable. The number of rows automatically grows to fit all fixed first-column values.
 In the PDF, the table prints as a static table with the same headers and the typed cell values. If every cell is empty, `noAnswer` is printed instead. A table without headers is not recognised.
 
-Checklists and tables share the box counter (`<file>-q<N>`) with text/code boxes, so the PDF button, clear button and storage work unchanged. Note: ids are positional, so inserting a box shifts the answers stored for later ones.
+Checklists and tables share the box counter (`<page>-q<N>`) with text/code boxes, so the PDF button, clear button and storage work unchanged. `<page>` is the page path without `.md`, with folders joined by `--` (`module-1/exercice.md` → `module-1--exercice-q1`), so same-named pages in different folders keep separate answers. Answers saved by versions before 1.0.12 (file name only) move to the new id the first time the page is opened. Note: ids are positional, so inserting a box shifts the answers stored for later ones.
 
 ### Radio (single choice)
 

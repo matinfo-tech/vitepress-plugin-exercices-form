@@ -4,6 +4,8 @@ import { isEmptyAnswer, parseAnswer, useAnswerStore } from '../composables/useAn
 
 const props = withDefaults(defineProps<{
   id: string
+  /** Pre-1.0.12 id; its saved answer is moved to `id` on first load. */
+  legacyId?: string
   headers: string[]
   rows?: number
   firstColumn?: string[]
@@ -39,7 +41,7 @@ function handleCellInput(e: Event): void {
 }
 
 onMounted(() => {
-  const current = getAnswer(props.id, 'table')
+  const current = getAnswer(props.id, 'table', props.legacyId)
   const saved = parseAnswer<string[][]>(current)
   if (Array.isArray(saved)) {
     cells.value = emptyGrid().map((row, r) =>

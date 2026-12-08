@@ -4,6 +4,8 @@ import { parseAnswer, useAnswerStore } from '../composables/useAnswerStore'
 
 const props = defineProps<{
   id: string
+  /** Pre-1.0.12 id; its saved answer is moved to `id` on first load. */
+  legacyId?: string
   items: string[]
 }>()
 
@@ -12,7 +14,7 @@ const { getAnswer, setAnswer } = useAnswerStore()
 const checked = ref<boolean[]>(props.items.map(() => false))
 
 onMounted(() => {
-  const saved = parseAnswer<boolean[]>(getAnswer(props.id, 'checkbox'))
+  const saved = parseAnswer<boolean[]>(getAnswer(props.id, 'checkbox', props.legacyId))
   if (Array.isArray(saved))
     checked.value = props.items.map((_, i) => saved[i] === true)
 })

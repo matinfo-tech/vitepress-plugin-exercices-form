@@ -110,3 +110,38 @@ describe('answer type tagging', () => {
     expect(getAnswer('tag-ex-q3', 'text')).toBe('')
   })
 })
+
+describe('page isolation', () => {
+  beforeEach(() => {
+    localStorageMock.clear()
+    initAnswerStore('iso-')
+  })
+
+  it('moves a legacy answer to the new id once', () => {
+    const { setAnswer, getAnswer } = useAnswerStore()
+    setAnswer('exercice-q1', 'old work', 'text')
+    expect(getAnswer('mod-1--exercice-q1', 'text', 'exercice-q1')).toBe('old work')
+    expect(store['iso-answers-mod-1--exercice-q1']).toBe('old work')
+    expect(store['iso-type-mod-1--exercice-q1']).toBe('text')
+    expect(store['iso-answers-exercice-q1']).toBeUndefined()
+    // A same-named page in another folder no longer sees it
+    expect(getAnswer('mod-2--exercice-q1', 'text', 'exercice-q1')).toBe('')
+  })
+
+  it('keeps the new answer when both ids have one', () => {
+    const { setAnswer, getAnswer } = useAnswerStore()
+    setAnswer('lab-q1', 'legacy', 'text')
+    setAnswer('mod-1--lab-q1', 'current', 'text')
+    expect(getAnswer('mod-1--lab-q1', 'text', 'lab-q1')).toBe('current')
+    expect(store['iso-answers-lab-q1']).toBe('legacy')
+  })
+
+  it('only collects and clears boxes of the exact exercise', () => {
+    const { setAnswer, getAnswersForExercise, clearExercise } = useAnswerStore()
+    setAnswer('122-q1', 'a')
+    setAnswer('122-2-Commandes-q1', 'b')
+    expect(Object.keys(getAnswersForExercise('122'))).toEqual(['122-q1'])
+    clearExercise('122')
+    expect(getAnswersForExercise('122-2-Commandes')).toEqual({ '122-2-Commandes-q1': 'b' })
+  })
+})

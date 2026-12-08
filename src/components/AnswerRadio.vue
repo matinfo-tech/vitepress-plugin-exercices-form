@@ -4,6 +4,8 @@ import { parseAnswer, useAnswerStore } from '../composables/useAnswerStore'
 
 const props = defineProps<{
   id: string
+  /** Pre-1.0.12 id; its saved answer is moved to `id` on first load. */
+  legacyId?: string
   items: string[]
 }>()
 
@@ -12,7 +14,7 @@ const { getAnswer, setAnswer } = useAnswerStore()
 const selected = ref<number | null>(null)
 
 onMounted(() => {
-  const saved = parseAnswer<number>(getAnswer(props.id, 'radio'))
+  const saved = parseAnswer<number>(getAnswer(props.id, 'radio', props.legacyId))
   if (typeof saved === 'number' && Number.isInteger(saved) && saved >= 0 && saved < props.items.length)
     selected.value = saved
 })

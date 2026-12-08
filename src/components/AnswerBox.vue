@@ -5,6 +5,8 @@ import { useAnswerStore } from '../composables/useAnswerStore'
 
 const props = withDefaults(defineProps<{
   id: string
+  /** Pre-1.0.12 id; its saved answer is moved to `id` on first load. */
+  legacyId?: string
   defaultMode?: 'text' | 'code'
 }>(), {
   defaultMode: 'text',
@@ -34,7 +36,16 @@ function autoGrow() {
 function loadMode() {
   if (typeof window === 'undefined')
     return
-  const saved = localStorage.getItem(STORAGE_MODE_PREFIX + props.id)
+  const key = STORAGE_MODE_PREFIX + props.id
+  let saved = localStorage.getItem(key)
+  if (saved === null && props.legacyId && props.legacyId !== props.id) {
+    const legacyKey = STORAGE_MODE_PREFIX + props.legacyId
+    saved = localStorage.getItem(legacyKey)
+    if (saved !== null) {
+      localStorage.setItem(key, saved)
+      localStorage.removeItem(legacyKey)
+    }
+  }
   if (saved === 'code' || saved === 'text')
     mode.value = saved
 }
@@ -88,7 +99,7 @@ function handleKeydown(e: KeyboardEvent) {
 
 onMounted(() => {
   loadMode()
-  text.value = getAnswer(props.id, 'text')
+  text.value = getAnswer(props.id, 'text', props.legacyId)
   nextTick(autoGrow)
 })
 
