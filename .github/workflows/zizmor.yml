@@ -34,4 +34,4 @@ jobs:
         with:
           advanced-security: false
           annotations: true
-          persona: 'pedantic'
+          persona: pedantic
