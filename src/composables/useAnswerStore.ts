@@ -54,7 +54,29 @@ export function useAnswerStore() {
    * Untagged (legacy) answers are only discarded for text boxes when they
    * look like structured JSON.
    */
-  function getAnswer(id: string, type?: AnswerType): string {
+  /**
+   * Move an answer saved under a pre-1.0.12 id (file name only, shared by
+   * same-named pages in different folders) to the box's current id, once.
+   */
+  function adoptLegacyAnswer(id: string, legacyId: string): void {
+    if (answers[id] || !answers[legacyId])
+      return
+    const value = answers[legacyId]
+    const type = types[legacyId]
+    removeStored(legacyId)
+    answers[id] = value
+    if (type)
+      types[id] = type
+    if (typeof window !== 'undefined') {
+      localStorage.setItem(storageKey + id, value)
+      if (type)
+        localStorage.setItem(typeKey + id, type)
+    }
+  }
+
+  function getAnswer(id: string, type?: AnswerType, legacyId?: string): string {
+    if (legacyId && legacyId !== id)
+      adoptLegacyAnswer(id, legacyId)
     const value = answers[id] ?? ''
     if (!type || !value)
       return value
@@ -83,10 +105,9 @@ export function useAnswerStore() {
   }
 
   function getAnswersForExercise(exerciseId: string): Record<string, string> {
-    const pfx = `${exerciseId}-`
     const result: Record<string, string> = {}
     for (const [key, value] of Object.entries(answers)) {
-      if (key.startsWith(pfx) && value) {
+      if (isBoxOf(exerciseId, key) && value) {
         result[key] = value
       }
     }
@@ -94,9 +115,8 @@ export function useAnswerStore() {
   }
 
   function clearExercise(exerciseId: string): void {
-    const pfx = `${exerciseId}-`
     for (const key of Object.keys(answers)) {
-      if (key.startsWith(pfx)) {
+      if (isBoxOf(exerciseId, key)) {
         removeStored(key)
       }
     }
@@ -106,6 +126,17 @@ export function useAnswerStore() {
 }
 
 export type AnswerType = 'text' | 'checkbox' | 'radio' | 'table'
+
+const BOX_SUFFIX_RE = /^q\d+$/
+
+/**
+ * True when `boxId` is `<exerciseId>-q<n>`. A plain prefix test would also
+ * match other exercises, e.g. `122` against `122-2-Commandes-q1`.
+ */
+function isBoxOf(exerciseId: string, boxId: string): boolean {
+  const pfx = `${exerciseId}-`
+  return boxId.startsWith(pfx) && BOX_SUFFIX_RE.test(boxId.slice(pfx.length))
+}
 
 /** Parse a JSON-encoded structured answer; returns null if invalid. */
 export function parseAnswer<T>(value: string): T | null {

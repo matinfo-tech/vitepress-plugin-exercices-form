@@ -145,7 +145,7 @@ name 3
 In this variant, the first column values (`name 1`, `name 2`, `name 3`) are read-only, while other columns stay editable. The number of rows automatically grows to fit all fixed first-column values.
 In the PDF, the table prints as a static table with the same headers and the typed cell values. If every cell is empty, `noAnswer` is printed instead. A table without headers is not recognised.
 
-Checklists and tables share the box counter (`<file>-q<N>`) with text/code boxes, so the PDF button, clear button and storage work unchanged. Note: ids are positional, so inserting a box shifts the answers stored for later ones.
+Checklists and tables share the box counter (`<page>-q<N>`) with text/code boxes, so the PDF button, clear button and storage work unchanged. `<page>` is the page path without `.md`, with folders joined by `--` (`module-1/exercice.md` → `module-1--exercice-q1`), so same-named pages in different folders keep separate answers. Answers saved by versions before 1.0.12 (file name only) move to the new id the first time the page is opened. Note: ids are positional, so inserting a box shifts the answers stored for later ones.
 
 ### Radio (single choice)
 

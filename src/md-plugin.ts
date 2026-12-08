@@ -76,8 +76,9 @@ export function exerciseMarkdownPlugin(md: MarkdownIt): void {
 
 /* ── answer-box block rule ───────────────────────────────────────────── */
 
-let boxCounter = 0
-let lastFile = ''
+// Box counter per render: markdown-it gives each render its own env object,
+// so re-rendering the same file (dev server) restarts at q1.
+const boxCounters = new WeakMap<object, number>()
 
 function answerBoxRule(
   state: StateBlock,
@@ -120,20 +121,14 @@ function answerBoxRule(
   if (type === 'table' && headers.length === 0)
     return false
 
-  // Track box counter per file for unique IDs
-  const env = (state.env ?? {}) as { relativePath?: string, path?: string }
-  const currentFile = env.relativePath ?? env.path ?? ''
-  if (currentFile !== lastFile) {
-    boxCounter = 0
-    lastFile = currentFile
-  }
-  boxCounter++
+  const boxNumber = (boxCounters.get(state.env) ?? 0) + 1
+  boxCounters.set(state.env, boxNumber)
 
-  const exerciseId = deriveExerciseId(state.env, '')
-  const boxId = `${exerciseId}-q${boxCounter}`
+  const boxId = `${deriveExerciseId(state.env, '')}-q${boxNumber}`
+  const legacyId = `${deriveLegacyExerciseId(state.env)}-q${boxNumber}`
 
   const token = state.push('answer_box', '', 0)
-  token.content = renderComponent(type, boxId, body, headers)
+  token.content = renderComponent(type, boxId, legacyId, body, headers)
   token.map = [startLine, nextLine + 1]
   token.block = true
 
@@ -141,15 +136,17 @@ function answerBoxRule(
   return true
 }
 
-function renderComponent(type: string | undefined, boxId: string, body: string[], headers: string[]): string {
-  const id = escapeAttr(boxId)
+function renderComponent(type: string | undefined, boxId: string, legacyId: string, body: string[], headers: string[]): string {
+  let idAttrs = `id="${escapeAttr(boxId)}"`
+  if (legacyId !== boxId)
+    idAttrs += ` legacy-id="${escapeAttr(legacyId)}"`
   if (type === 'checklist') {
     const items = body.map(l => CHECK_ITEM_RE.exec(l)?.[1].trim()).filter((i): i is string => !!i)
-    return `<AnswerCheckbox id="${id}" :items="${escapeAttr(JSON.stringify(items))}" />\n`
+    return `<AnswerCheckbox ${idAttrs} :items="${escapeAttr(JSON.stringify(items))}" />\n`
   }
   if (type === 'radio') {
     const items = body.map(l => CHECK_ITEM_RE.exec(l)?.[1].trim()).filter((i): i is string => !!i)
-    return `<AnswerRadio id="${id}" :items="${escapeAttr(JSON.stringify(items))}" />\n`
+    return `<AnswerRadio ${idAttrs} :items="${escapeAttr(JSON.stringify(items))}" />\n`
   }
   if (type === 'table') {
     let rows = DEFAULT_TABLE_ROWS
@@ -164,9 +161,9 @@ function renderComponent(type: string | undefined, boxId: string, body: string[]
         firstColumn.push(l.trim())
     }
     rows = Math.max(rows, firstColumn.length)
-    return `<AnswerTable id="${id}" :headers="${escapeAttr(JSON.stringify(headers))}" :rows="${rows}" :first-column="${escapeAttr(JSON.stringify(firstColumn))}" />\n`
+    return `<AnswerTable ${idAttrs} :headers="${escapeAttr(JSON.stringify(headers))}" :rows="${rows}" :first-column="${escapeAttr(JSON.stringify(firstColumn))}" />\n`
   }
-  return `<AnswerBox id="${id}"${type === 'code' ? ' default-mode="code"' : ''} />\n`
+  return `<AnswerBox ${idAttrs}${type === 'code' ? ' default-mode="code"' : ''} />\n`
 }
 
 /* ── answer-box-off block rule (correction-only, stripped) ───────────── */
@@ -212,20 +209,29 @@ function answerBoxOffRule(
 
 /* ── helpers ─────────────────────────────────────────────────────────── */
 
+function pagePath(env: Record<string, unknown> | undefined): string {
+  return ((env?.relativePath as string) ?? (env?.path as string) ?? '').replace(RE_MD_EXT, '')
+}
+
+/**
+ * Exercise id from the VitePress page path, folders joined with `--`:
+ * "exercices/122-2-Commandes.md" → "exercices--122-2-Commandes".
+ * The full path keeps same-named pages in different folders apart.
+ */
 function deriveExerciseId(env: Record<string, unknown> | undefined, title: string): string {
-  // Try to derive from VitePress file path: e.g. "exercices/122-2-Commandes.md" → "122-2-Commandes"
-  const relPath = (env?.relativePath as string) ?? (env?.path as string) ?? ''
-  if (relPath) {
-    const filename = relPath.split('/').pop() ?? ''
-    const base = filename.replace(RE_MD_EXT, '')
-    if (base)
-      return base
-  }
+  const path = pagePath(env).split('/').filter(Boolean).join('--')
+  if (path)
+    return path
   // Fallback: slugify title
   return title
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '') || 'exercise'
+}
+
+/** Pre-1.0.12 exercise id (file name only), used to migrate saved answers. */
+function deriveLegacyExerciseId(env: Record<string, unknown> | undefined): string {
+  return pagePath(env).split('/').pop() || deriveExerciseId(env, '')
 }
 
 function escapeAttr(s: string): string {

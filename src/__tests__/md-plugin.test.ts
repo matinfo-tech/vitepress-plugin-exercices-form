@@ -105,10 +105,34 @@ describe('exerciseMarkdownPlugin', () => {
       expect(html).not.toContain('<ExercisePdfButton')
     })
 
-    it('uses filename as exercise-id', () => {
+    it('uses the page path as exercise-id', () => {
       const src = ':::answer-box\n:::'
       const html = render(src, { relativePath: 'exercices/122-Commands.md' })
-      expect(html).toContain('exercise-id="122-Commands"')
+      expect(html).toContain('exercise-id="exercices--122-Commands"')
+      expect(html).toContain('id="exercices--122-Commands-q1" legacy-id="122-Commands-q1"')
+    })
+
+    it('gives same-named pages in different folders different box ids', () => {
+      const src = ':::answer-box\n:::'
+      const a = render(src, { relativePath: 'module-1/exercice.md' })
+      const b = render(src, { relativePath: 'module-2/exercice.md' })
+      expect(a).toContain('id="module-1--exercice-q1"')
+      expect(b).toContain('id="module-2--exercice-q1"')
+    })
+
+    it('keeps root-level ids unchanged, without legacy-id', () => {
+      const html = render(':::answer-box\n:::', { relativePath: 'exercice.md' })
+      expect(html).toContain('id="exercice-q1"')
+      expect(html).not.toContain('legacy-id')
+    })
+
+    it('restarts box numbering when the same page is rendered again', () => {
+      const src = ':::answer-box\n:::\n\n:::answer-box\n:::'
+      render(src, { relativePath: 'again.md' })
+      const html = render(src, { relativePath: 'again.md' })
+      expect(html).toContain('id="again-q1"')
+      expect(html).toContain('id="again-q2"')
+      expect(html).not.toContain('again-q3')
     })
 
     it('counts multiple answer boxes', () => {
