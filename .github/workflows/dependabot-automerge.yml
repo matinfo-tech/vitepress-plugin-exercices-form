@@ -2,16 +2,21 @@ name: Dependabot auto-merge
 
 on: pull_request
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions: {}
 
 jobs:
   automerge:
+    name: Auto-merge
     if: github.event.pull_request.user.login == 'dependabot[bot]'
     runs-on: ubuntu-latest
 
     permissions:
-      contents: write
-      pull-requests: write
+      contents: write # merge the pull request
+      pull-requests: write # enable auto-merge on the pull request
 
     steps:
       - name: Fetch Dependabot metadata

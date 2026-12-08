@@ -30,17 +30,16 @@ jobs:
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
-          cache: npm
-          registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false # release pipeline: no caching to poison
 
       - name: Install dependencies
         run: npm ci
 
       - name: Lint
-        run: npm run lint --if-present
+        run: npm run lint
 
       - name: Typecheck
-        run: npm run typecheck --if-present
+        run: npm run typecheck
 
       - name: Audit dependencies
         run: npm audit --omit=dev
@@ -49,7 +48,7 @@ jobs:
         run: npm run build
 
       - name: Test
-        run: npm run test --if-present
+        run: npm run test
 
   publish:
     name: Publish
@@ -58,7 +57,7 @@ jobs:
 
     permissions:
       contents: read
-      id-token: write
+      id-token: write # npm provenance attestation via OIDC
 
     steps:
       - name: Checkout
@@ -70,7 +69,6 @@ jobs:
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24.22.0 # bundles npm 11.19 (trusted publishing needs >= 11.5.1)
-          cache: npm
           registry-url: 'https://registry.npmjs.org'
           package-manager-cache: false # release pipeline: no caching to poison
 
@@ -111,8 +109,28 @@ jobs:
 
       - name: Publish to npm
         if: steps.npm_check.outputs.already_published == 'false'
+        # Authenticates via OIDC trusted publishing (no NPM_TOKEN)
         run: npm publish --provenance --access public
 
       - name: Skip publish
         if: steps.npm_check.outputs.already_published == 'true'
         run: echo "Skipping publish because this version is already on npm."
+
+  github-release:
+    name: GitHub Release
+    needs: publish
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write # create the GitHub release for the pushed tag
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release create "$GITHUB_REF_NAME" --generate-notes
